@@ -1,0 +1,91 @@
+P51Order.lean: OK
+P51Tree.lean: OK
+P51Build.lean: OK
+P51Main.lean: OK
+Checks.lean: OK
+Contract.lean: OK
+lakefile.toml: OK
+lake-manifest.json: OK
+lean-toolchain: OK
+env.sh: OK
+deps.lock: OK
+audit.py: OK
+local-deps.sh: OK
+verify.sh: OK
+README.md: OK
+rebuild.sh: OK
+expected.txt: OK
+start 2026-12-27T10:27:56Z
+Linux aarch64
+Lean (version 4.33.1, aarch64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Lake version 5.0.0-src+819816b (Lean version 4.33.1)
+79fb1d26fa5a39385d59fdc48a711a14b0710ca6480271acce99b4d177cea085  lean
+ff0394605f58d1a1625c786083eb03c7cf7e7401b7c1b557e6724cc15543826e  leanchecker
+dependency Cli 6130a47896ce867c6a4a55373441e59e565bad0f
+dependency LeanSearchClient 5f4d51b81cbd3f6b32b156bfad9056621a040404
+dependency Qq 92c15be17b7caf78c2ad767ec40f89052d908d81
+dependency aesop 3448c0bcc5ce01b2d1546e483ec3620e32df3d0e
+dependency batteries 4488d40d070b9700d4d5a6aa342f0d40c31b2a2d
+dependency importGraph 16f02aa7642864af59f1ff0e384a015994db9118
+dependency mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+dependency plausible b7eb3304aeae834b12dda98993a37f6a41f6f0bb
+dependency proofwidgets 4be2e3d5087eeb272cf5a8853b8f9dd025ef5957
+running lake build
+✔ [2/6] Built P51Order (1.5s)
+✔ [3/6] Built P51Tree (1.5s)
+✔ [4/6] Built P51Build (1.6s)
+✔ [5/6] Built P51Main (873ms)
+Build completed successfully (6 jobs).
+user_s=4.13 sys_s=1.25 wall_s=5.48 rss_KiB=1880652 rc=0
+running lean -j1 -DwarningAsError=true Checks.lean
+user_s=0.52 sys_s=0.29 wall_s=0.82 rss_KiB=1803116 rc=0
+running lean -j1 -DwarningAsError=true Audit.lean
+user_s=0.59 sys_s=0.29 wall_s=0.89 rss_KiB=1797624 rc=0
+Public declarations checked: 52
+Transitive axioms: ['Classical.choice', 'Quot.sound', 'propext']
+Audit SHA256: 7b63e14e20a481a3c0d8745d8305ef93b31a4219d83f3d253a64ed76a189ffdb
+running leanchecker -v P51Order
+replaying P51Order
+user_s=0.58 sys_s=0.88 wall_s=1.48 rss_KiB=1541972 rc=0
+running leanchecker -v P51Tree
+replaying P51Tree
+user_s=0.47 sys_s=0.88 wall_s=1.37 rss_KiB=1626252 rc=0
+running leanchecker -v P51Build
+replaying P51Build
+user_s=0.49 sys_s=0.89 wall_s=1.39 rss_KiB=1632652 rc=0
+running leanchecker -v P51Main
+replaying P51Main
+user_s=0.41 sys_s=0.91 wall_s=1.34 rss_KiB=1626420 rc=0
+a8f5ebf0a54ab60f29258c376a4ee29a32db012d5eda8c5512160bda166a9314  .lake/build/lib/lean/P51Build.olean
+5e333f4d052046671b8144180269c84597c33f40ff105a5d8af8e1ce54da257d  .lake/build/lib/lean/P51Main.olean
+c20210bfa86462bf7a20ccdaaf66783e1da6f95570474a2f401ed1a6829d076c  .lake/build/lib/lean/P51Order.olean
+1f1dda35f3292df63204206f75044907f4126e8e2a0f69c2f0441c14981ff5bc  .lake/build/lib/lean/P51Tree.olean
+P51Order.lean: OK
+P51Tree.lean: OK
+P51Build.lean: OK
+P51Main.lean: OK
+Checks.lean: OK
+Contract.lean: OK
+lakefile.toml: OK
+lake-manifest.json: OK
+lean-toolchain: OK
+env.sh: OK
+deps.lock: OK
+audit.py: OK
+local-deps.sh: OK
+verify.sh: OK
+README.md: OK
+rebuild.sh: OK
+expected.txt: OK
+finish 2026-12-27T10:28:10Z
+Four proof modules checked
+lean -j1 -DwarningAsError=true -o .lake/build/lib/lean/Checks.olean Checks.lean
+replaying Checks
+Checks rc=0
+lean -j1 -DwarningAsError=true -o .lake/build/lib/lean/Contract.olean Contract.lean
+replaying Contract
+Contract rc=0
+All three canonical targets checked
+replaying P51Main with --fresh
+fresh cpu_s=91.10 sys_s=0.92 wall_s=92.10 rss_KiB=1769628 rc=0
+cpu_s=100.72 sys_s=9.24 wall_s=110.20 rss_KiB=1880652 rc=0

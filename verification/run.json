@@ -1,0 +1,84 @@
+{
+  "schema": "spark-local-lean-v1",
+  "source_commit": "17c3e15c6ae69a70632908088d13a9682a18025b",
+  "source_repo": "AlexZander-666/toroidal-grids-cat-pcg",
+  "host": "spark-8f40",
+  "arch": "aarch64",
+  "clean_build": true,
+  "exit_code": 0,
+  "build_log_sha256": "570134d46f049553f1f50f4399c44b41da3b2800048cc980e93ac1c08282221e",
+  "kernel_log": "verification/kernel.log",
+  "kernel_log_sha256": "7b63e14e20a481a3c0d8745d8305ef93b31a4219d83f3d253a64ed76a189ffdb",
+  "claims": [
+    {
+      "claim_id": "torus-cat-pcg",
+      "natural_statement": "For every pair of integers m,n at least 3, the Cartesian product of cycles C_m and C_n is not a pairwise compatibility graph of any unweighted caterpillar.",
+      "statement_hash": "66716d8ec60d80058bd1ccb539e5774080d11f5d973c685fd43143603e92df0a",
+      "proof_declaration": "Torus51.original",
+      "canonical_declaration": "Contract.Question",
+      "lean_file": "lean/P51Main.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "project_source_sha256": {
+    "CITATION.cff": "20430907e3b2d5d6333fa4f615919c3669200a1e97ebf976f4e74d78358c46ac",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "README.md": "6d5893f31cd757702719e3ddcb10b24acb1fb659efb198442ef19234bc06f2ee",
+    "SHA256SUMS": "3b5dd7028f2c2bbc794b66b7fb6e934432e253dc480bd152ef74abf9fc732159",
+    "lean/Checks.lean": "58fa4ceb997c13871247479c2eb401df22cee684b7f6f3472549a6a7f350b0cd",
+    "lean/Contract.lean": "45a4750c468c203fec93ff907ba8c9fdf0d109acabd986f7d473db5f8f858e4d",
+    "lean/P51Build.lean": "908b5658044bff1a4602f5ade58bda8cd7734d1494de71ab3e335d62841e4451",
+    "lean/P51Main.lean": "f75d8f8f5c76efea8c55ceb3838731ba059f10f4b21273ff324c451c9fd4c229",
+    "lean/P51Order.lean": "294bf56bf64c9ffb3bbea9f57a4a5d415c75cc2d4384cd8cc90795f749eee36b",
+    "lean/P51Tree.lean": "70b835c408cf7045dffcdd49b68bd9efc30bc2a3779d21e546eff5615bc3c43b",
+    "lean/README.md": "4734f038b8900b7d5793b29b8315cfe11e8c89822d17fe80e0ccb95314f4afa4",
+    "lean/SOURCE.sha256": "cde03b5ad99d535123b108e94c5396a25526b95812d842ad754cc223720926cc",
+    "lean/audit.py": "a87d39d2ef4435050328a921df385e58b1e17b8fbbe8db50e06ff2626f56ae56",
+    "lean/deps.lock": "727c934f1e3689888b276d44d2ef10226387a5b102c40f189e7827a45a9f1c36",
+    "lean/env.sh": "a3f7f3ab6b8c7c625418a95e49e8a6a347499dd76ed3826168d593cc4cf59d53",
+    "lean/expected.txt": "7b63e14e20a481a3c0d8745d8305ef93b31a4219d83f3d253a64ed76a189ffdb",
+    "lean/lake-manifest.json": "604d694e700e4a763da2b0a0847a3209d541e90baf78392a99c20e9a0503b4ae",
+    "lean/lakefile.toml": "e3a433ef1dad9e6d15441110b6cd51817cf138a28c3e75c920e7b32020795d06",
+    "lean/lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "lean/local-deps.sh": "08ee512ae75798c002e2096085d2a1f55603b4da5393f7f17ad3d01c24f5ce4d",
+    "lean/rebuild.sh": "b6c756fd9238c32bf9b0cc827e6c034c5e06cf50a479d9f6a33399b3c20c0b84",
+    "lean/verify.sh": "4d4c08a3d016834b575efe6b213e12ab7aa817d792aa06e8bae83051aad8205d",
+    "paper/torus.pdf": "d6dca8a3b9508087d79c6c4304fbe236cef432686f94229ec09a05174580e229",
+    "paper/torus.tex": "0ff6f3483b51b1f7ad292b2b0fc16582a856432f2cac05ecf7d3ee931a875201"
+  },
+  "local_replay_modules": [
+    "Checks",
+    "Contract",
+    "P51Build",
+    "P51Main",
+    "P51Order",
+    "P51Tree"
+  ],
+  "project_module_count": 6,
+  "dependency_commits": {
+    "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f",
+    "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+    "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+    "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+    "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+    "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+    "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
+  },
+  "external_computational_certificate": {
+    "status": "PASS",
+    "depends_on_external_certificate": false
+  },
+  "command": "bash lean/rebuild.sh --fresh",
+  "dependency_scope": "Nine pinned checkouts, compiled library caches, local cold build, per-module replay, fresh P51Main replay",
+  "proof_targets": {
+    "Torus51.original": "Contract.Question",
+    "Torus51.classification": "Contract.Both",
+    "Torus51.cat_iff_difference": "Contract.Bridge"
+  }
+}
