@@ -1,0 +1,82 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Toroidal grids are not pairwise compatibility graphs of unweighted caterpillars},pdfauthor={Bowen Zuo and Xiaojuan Luo}}
+\newcommand{\cat}{\mathrm{Cat\mbox{-}PCG}}
+\newcommand{\boxp}{\mathbin{\square}}
+\newtheorem*{thm}{Theorem}
+\begin{document}
+\begin{center}
+{\Large\bfseries Toroidal grids are not pairwise compatibility graphs\\[3pt]
+of unweighted caterpillars\par}
+\medskip
+Bowen Zuo \quad and \quad Xiaojuan Luo\textsuperscript{*}\\[3pt]
+{\small East China University of Science and Technology\\
+\texttt{blackwhitez246@gmail.com}\quad
+\textsuperscript{*}Corresponding author: \texttt{luoxj@ecust.edu.cn}}
+\end{center}
+
+\begin{abstract}
+We answer Problem 4 of Antony, Lafond, Monti and Sinaimeri. No Cartesian product of two cycles admits an unweighted caterpillar representation. At a vertex of minimum spine position the four neighbours have a common linear order. Each of four other vertices forces a different pair to be consecutive in that order, which has only three consecutive pairs. The proof permits repeated positions and includes triangles in either factor.
+\end{abstract}
+
+\section*{The question}
+A caterpillar is a tree whose non-leaves induce a path, possibly a single vertex. A finite simple graph belongs to $\cat$ if its vertices correspond bijectively to all leaves of an unweighted caterpillar and some integers $0\le L\le U$ make two distinct vertices adjacent exactly when the distance between their leaves lies in $[L,U]$.
+
+Antony, Lafond, Monti and Sinaimeri proved that cycles and ordinary rectangular grids belong to this class \cite[Theorems 5 and 6]{alms}. They asked which grids with both axes wrapped around belong to it \cite[Problem 4]{alms}. Write $C_m\boxp C_n$ for the graph on $\mathbb Z/m\mathbb Z\times\mathbb Z/n\mathbb Z$ in which an edge changes exactly one coordinate by $1$ or $-1$ in its cyclic group.
+
+\begin{thm}
+For every pair of integers $m,n\ge 3$, the graph $C_m\boxp C_n$ does not belong to $\cat$.
+\end{thm}
+
+One case already follows from the exclusion of the cube $Q_3$ in \cite[Theorem 9]{alms}. If one factor is $C_4$, restrict the other to the ends of any edge. The resulting induced graph is $C_4\boxp K_2$, which is $Q_3$ by reading the four-cycle in the order $00,01,11,10$ and using the edge for the third bit. The labelling below restricts to induced subgraphs. Our proof treats all lengths together, including the pairs for which neither length is four.
+
+\section*{Spine positions}
+We recall the difference labelling of \cite[Theorem 1]{alms}. For a graph with at least three vertices the representation above is equivalent to a map $p$ from its vertices to the positive integers and a single pair of integers $0\le a\le b$ satisfying, for all $x\ne y$,
+\begin{equation}\label{diff}
+ xy\in E \quad\Longleftrightarrow\quad a\le |p(x)-p(y)|\le b.
+\end{equation}
+Indeed, two leaves cannot be adjacent in a tree with at least three leaves. Number the spine from one and let $p(x)$ be the position of the neighbour of leaf $x$. The unique path between distinct leaves has length $2+|p(x)-p(y)|$, even when both leaves have the same neighbour. If $U\ge 2$, take $a=\max(0,L-2)$ and $b=U-2$. If $U<2$, the graph is edgeless and constant labels with $a=b=1$ suffice.
+
+\newpage
+Conversely, use the path of all integers from $\min p$ to $\max p$, including unused positions. Attach one new leaf for each vertex $x$ at $p(x)$. If the path is nontrivial, each end receives a leaf and each interior position already has two neighbours. A singleton path becomes the centre of a star. Thus the new vertices are exactly the leaves. The interval $[a+2,b+2]$ realizes the graph.
+
+\section*{Four pairs in three places}
+\begin{proof}[Proof of the theorem]
+Suppose that \eqref{diff} holds and let $o=(i,j)$ minimize $p$. For $\sigma,\tau\in\{+1,-1\}$ put
+\[
+ H_\sigma=(i+\sigma,j),\qquad V_\tau=(i,j+\tau),\qquad
+ D_{\sigma\tau}=(i+\sigma,j+\tau).
+\]
+The residues $0,1,-1$ are distinct in each factor. Thus these nine vertices, counting $o$, are distinct. The neighbours of $o$ are precisely $H_+,H_-,V_+,V_-$. Each corner $D_{\sigma\tau}$ misses $o$ and sees exactly $H_\sigma$ and $V_\tau$ among the four neighbours of $o$. Indeed, the corner differs in both coordinates from $o$ and from each of $H_{-\sigma},V_{-\tau}$. This description still holds when two neighbours on one axis are adjacent to one another.
+
+Order the four neighbours of $o$ by nondecreasing label, breaking ties once and for all. Their labels lie in
+\[
+ I=[p(o)+a,p(o)+b].
+\]
+For each corner $D$, minimality gives $p(D)\ge p(o)$, and the nonedge $oD$ gives $p(D)\notin I$. In particular neither endpoint of $I$ is available to $D$. Consequently the function $t\mapsto |p(D)-t|$ is monotone throughout $I$.
+
+If a third neighbour lay between the two seen by $D$ in our order, its distance in labels from $D$ would lie between their two distances, hence in $[a,b]$. It too would be adjacent to $D$, a contradiction. This allows ties and adapts the same-side argument of \cite[Lemma 2 and proof of Theorem 9]{alms}. All pairs tested have distinct endpoints.
+
+The four corners therefore require the four different unordered pairs
+\[
+ \{H_+,V_+\},\quad \{H_+,V_-\},\quad
+ \{H_-,V_+\},\quad \{H_-,V_-\}
+\]
+to be consecutive in one order of four objects. There are only three such places.
+\end{proof}
+
+\noindent\textbf{Formal verification.}
+In the accompanying Lean 4 sources, \texttt{Torus51.original} states the result with tree distances and the full leaf set. The proof takes the first neighbour and the later of the two on the other axis, so that the earlier of those two gives the contradiction. The two directions of the spine correspondence are formalized in \texttt{Torus51.cat\_iff\_difference}.
+
+\smallskip
+\noindent\textbf{Contributions and disclosure.}
+Bowen Zuo provided the ideas, decisions and methods and coordinated the research. Xiaojuan Luo supervised the research direction. AI assisted with code, formal verification and manuscript preparation.
+
+\begin{thebibliography}{1}
+\bibitem{alms} C. Antony, M. Lafond, A. Monti and B. Sinaimeri.
+\emph{Pairwise Compatibility Graphs of Unweighted Caterpillars}.
+\href{https://arxiv.org/abs/2610.14681v1}{arXiv:2610.14681v1}, 10 October 2026.
+\end{thebibliography}
+\end{document}

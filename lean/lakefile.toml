@@ -1,0 +1,8 @@
+name = "torus51"
+version = "1.0.0"
+defaultTargets = ["P51Main"]
+[leanOptions]
+warningAsError = true
+[[lean_lib]]
+name = "P51Main"
+roots = ["P51Order", "P51Tree", "P51Build", "P51Main"]

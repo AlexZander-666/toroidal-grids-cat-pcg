@@ -1,0 +1,282 @@
+def Torus51.gap : ℕ → ℕ → ℕ :=
+fun x y => x - y + (y - x)
+def Torus51.Labelling : {V : Type} → SimpleGraph V → (V → ℕ) → ℕ → ℕ → Prop :=
+fun {V} G p a b =>
+  a ≤ b ∧
+    (∀ (v : V), 0 < p v) ∧ ∀ (u v : V), u ≠ v → (G.Adj u v ↔ a ≤ Torus51.gap (p u) (p v) ∧ Torus51.gap (p u) (p v) ≤ b)
+def Torus51.Difference : {V : Type} → SimpleGraph V → Prop :=
+fun {V} G => ∃ p a b, Torus51.Labelling G p a b
+def Torus51.Leaf : {W : Type} → SimpleGraph W → W → Prop :=
+fun {W} T x => ∃! y, T.Adj x y
+structure Torus51.Spine {W : Type} {k : ℕ} (T : SimpleGraph W) (s : Fin k → W) : Prop
+number of parameters: 4
+fields:
+  Torus51.Spine.inj : Function.Injective s
+  Torus51.Spine.covers : ∀ (x : W), ¬Torus51.Leaf T x ↔ ∃ i, s i = x
+  Torus51.Spine.step : ∀ (i j : Fin k), T.Adj (s i) (s j) ↔ (SimpleGraph.pathGraph k).Adj i j
+constructor:
+  Torus51.Spine.mk {W : Type} {k : ℕ} {T : SimpleGraph W} {s : Fin k → W} (inj : Function.Injective s)
+    (covers : ∀ (x : W), ¬Torus51.Leaf T x ↔ ∃ i, s i = x)
+    (step : ∀ (i j : Fin k), T.Adj (s i) (s j) ↔ (SimpleGraph.pathGraph k).Adj i j) : Torus51.Spine T s
+structure Torus51.Model {V W : Type} (G : SimpleGraph V) (T : SimpleGraph W) (e : V → W) (L U : ℕ) : Prop
+number of parameters: 7
+fields:
+  Torus51.Model.tree : T.IsTree
+  Torus51.Model.spine : ∃ k s, Torus51.Spine T s
+  Torus51.Model.inj : Function.Injective e
+  Torus51.Model.leaves : ∀ (x : W), Torus51.Leaf T x ↔ ∃ v, e v = x
+  Torus51.Model.endpoints : L ≤ U
+  Torus51.Model.realizes : ∀ (v w : V), v ≠ w → (G.Adj v w ↔ L ≤ T.dist (e v) (e w) ∧ T.dist (e v) (e w) ≤ U)
+constructor:
+  Torus51.Model.mk {V W : Type} {G : SimpleGraph V} {T : SimpleGraph W} {e : V → W} {L U : ℕ} (tree : T.IsTree)
+    (spine : ∃ k s, Torus51.Spine T s) (inj : Function.Injective e)
+    (leaves : ∀ (x : W), Torus51.Leaf T x ↔ ∃ v, e v = x) (endpoints : L ≤ U)
+    (realizes : ∀ (v w : V), v ≠ w → (G.Adj v w ↔ L ≤ T.dist (e v) (e w) ∧ T.dist (e v) (e w) ≤ U)) :
+    Torus51.Model G T e L U
+def Torus51.CatPCG : {V : Type} → SimpleGraph V → Prop :=
+fun {V} G => ∃ W x T e L U, Torus51.Model G T e L U
+structure Torus51.Projection {W : Type} {k : ℕ} (T : SimpleGraph W) (s : Fin k → W) (c : W → Fin k) : Prop
+number of parameters: 5
+fields:
+  Torus51.Projection.fixes : ∀ (i : Fin k), c (s i) = i
+  Torus51.Projection.hangs : ∀ (t : W), Torus51.Leaf T t → T.Adj t (s (c t))
+  Torus51.Projection.stays : ∀ (t : W), ¬Torus51.Leaf T t → s (c t) = t
+constructor:
+  Torus51.Projection.mk {W : Type} {k : ℕ} {T : SimpleGraph W} {s : Fin k → W} {c : W → Fin k}
+    (fixes : ∀ (i : Fin k), c (s i) = i) (hangs : ∀ (t : W), Torus51.Leaf T t → T.Adj t (s (c t)))
+    (stays : ∀ (t : W), ¬Torus51.Leaf T t → s (c t) = t) : Torus51.Projection T s c
+def Torus51.frame : {V : Type} → {r : ℕ} → (V → Fin (r + 1)) → SimpleGraph (Fin (r + 1) ⊕ V) :=
+fun {V} {r} f =>
+  {
+    Adj := fun x x_1 =>
+      match x, x_1 with
+      | Sum.inl i, Sum.inl j => (SimpleGraph.pathGraph (r + 1)).Adj i j
+      | Sum.inl i, Sum.inr v => f v = i
+      | Sum.inr v, Sum.inl i => f v = i
+      | Sum.inr val, Sum.inr val_1 => False,
+    symm := ⋯, loopless := ⋯ }
+def Torus51.spineMap : {V : Type} →
+  {r : ℕ} → (f : V → Fin (r + 1)) → SimpleGraph.pathGraph (r + 1) →g Torus51.frame f :=
+fun {V} {r} f => { toFun := Sum.inl, map_rel' := ⋯ }
+def Torus51.retract : {V : Type} → {r : ℕ} → (V → Fin (r + 1)) → Fin (r + 1) ⊕ V → Fin (r + 1) :=
+fun {V} {r} f => Sum.elim id f
+def Torus51.edgeCode : {V : Type} → {r : ℕ} → (f : V → Fin (r + 1)) → Fin r ⊕ V → ↑(Torus51.frame f).edgeSet :=
+fun {V} {r} f x =>
+  match x with
+  | Sum.inl i => ⟨s(Sum.inl i.castSucc, Sum.inl i.succ), ⋯⟩
+  | Sum.inr v => ⟨s(Sum.inr v, Sum.inl (f v)), ⋯⟩
+Torus51.gap : ℕ → ℕ → ℕ
+'Torus51.gap' does not depend on any axioms
+@Torus51.Labelling : {V : Type} → SimpleGraph V → (V → ℕ) → ℕ → ℕ → Prop
+'Torus51.Labelling' does not depend on any axioms
+@Torus51.Difference : {V : Type} → SimpleGraph V → Prop
+'Torus51.Difference' does not depend on any axioms
+@Torus51.sameSide : ∀ {o x y z w a b : ℕ},
+  o ≤ x →
+    o ≤ w →
+      x ≤ y →
+        y ≤ z →
+          a ≤ Torus51.gap o x ∧ Torus51.gap o x ≤ b →
+            a ≤ Torus51.gap o z ∧ Torus51.gap o z ≤ b →
+              a ≤ Torus51.gap w x ∧ Torus51.gap w x ≤ b →
+                a ≤ Torus51.gap w z ∧ Torus51.gap w z ≤ b →
+                  ¬(a ≤ Torus51.gap o w ∧ Torus51.gap o w ≤ b) → a ≤ Torus51.gap w y ∧ Torus51.gap w y ≤ b
+'Torus51.sameSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Labelling.bounds : ∀ {V : Type} {G : SimpleGraph V} {p : V → ℕ} {a b : ℕ},
+  Torus51.Labelling G p a b → ∀ {u v : V}, G.Adj u v → a ≤ Torus51.gap (p u) (p v) ∧ Torus51.gap (p u) (p v) ≤ b
+'Torus51.Labelling.bounds' does not depend on any axioms
+@Torus51.Labelling.corner : ∀ {V : Type} {G : SimpleGraph V} {p : V → ℕ} {a b : ℕ},
+  Torus51.Labelling G p a b →
+    ∀ {o x y z w : V},
+      (∀ (v : V), p o ≤ p v) →
+        G.Adj o x → G.Adj o z → G.Adj w x → G.Adj w z → o ≠ w → ¬G.Adj o w → w ≠ y → p x ≤ p y → p y ≤ p z → G.Adj w y
+'Torus51.Labelling.corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Labelling.swap : ∀ {V : Type} {G : SimpleGraph V} {a b : ℕ} {W : Type} {H : SimpleGraph W} {q : V × W → ℕ},
+  Torus51.Labelling (G □ H) q a b → Torus51.Labelling (H □ G) (fun v => q v.swap) a b
+'Torus51.Labelling.swap' depends on axioms: [propext, Quot.sound]
+@Torus51.diagonal : ∀ {V : Type} {G : SimpleGraph V} {W : Type} {H : SimpleGraph W} {i u : V} {j v : W},
+  i ≠ u → j ≠ v → ¬(G □ H).Adj (i, j) (u, v)
+'Torus51.diagonal' depends on axioms: [propext, Quot.sound]
+@Torus51.noFirst : ∀ {V : Type} {G : SimpleGraph V} {a b : ℕ} {W : Type} {H : SimpleGraph W} {q : V × W → ℕ},
+  Torus51.Labelling (G □ H) q a b →
+    ∀ {i u : V} {j v w : W},
+      (∀ (s : V × W), q (i, j) ≤ q s) →
+        G.Adj i u → H.Adj j w → v ≠ w → q (u, j) ≤ q (i, v) → q (i, v) ≤ q (i, w) → False
+'Torus51.noFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.orderedPair : ∀ {k : ℕ},
+  3 ≤ k →
+    ∀ (i : Fin k) (f : Fin k → ℕ),
+      ∃ x z, (SimpleGraph.cycleGraph k).Adj i x ∧ (SimpleGraph.cycleGraph k).Adj i z ∧ x ≠ z ∧ f x ≤ f z
+'Torus51.orderedPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.noDifference : ∀ {m n : ℕ},
+  3 ≤ m → 3 ≤ n → ¬Torus51.Difference (SimpleGraph.cycleGraph m □ SimpleGraph.cycleGraph n)
+'Torus51.noDifference' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Leaf : {W : Type} → SimpleGraph W → W → Prop
+'Torus51.Leaf' does not depend on any axioms
+@Torus51.Spine : {W : Type} → {k : ℕ} → SimpleGraph W → (Fin k → W) → Prop
+'Torus51.Spine' depends on axioms: [propext, Quot.sound]
+@Torus51.Model : {V W : Type} → SimpleGraph V → SimpleGraph W → (V → W) → ℕ → ℕ → Prop
+'Torus51.Model' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.CatPCG : {V : Type} → SimpleGraph V → Prop
+'Torus51.CatPCG' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Leaf.walkBound : ∀ {W : Type} {T : SimpleGraph W} {x y z : W},
+  Torus51.Leaf T x → T.Adj x y → x ≠ z → ∀ (p : T.Walk x z), T.dist y z + 1 ≤ p.length
+'Torus51.Leaf.walkBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Leaf.dist : ∀ {W : Type} {T : SimpleGraph W} {x y z : W},
+  Torus51.Leaf T x → T.Connected → T.Adj x y → x ≠ z → T.dist x z = T.dist y z + 1
+'Torus51.Leaf.dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Leaf.other : ∀ {W : Type} {T : SimpleGraph W} {x y : W} [inst : Fintype W],
+  Torus51.Leaf T x → T.Connected → 2 < Fintype.card W → T.Adj x y → ¬Torus51.Leaf T y
+'Torus51.Leaf.other' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Projection : {W : Type} → {k : ℕ} → SimpleGraph W → (Fin k → W) → (W → Fin k) → Prop
+'Torus51.Projection' does not depend on any axioms
+@Torus51.Spine.internal : ∀ {W : Type} {T : SimpleGraph W} {k : ℕ} {s : Fin k → W},
+  Torus51.Spine T s → ∀ (i : Fin k), ¬Torus51.Leaf T (s i)
+'Torus51.Spine.internal' depends on axioms: [propext, Quot.sound]
+@Torus51.Spine.project : ∀ {W : Type} {T : SimpleGraph W} {k : ℕ} {s : Fin k → W} [inst : Fintype W],
+  Torus51.Spine T s → T.Connected → 2 < Fintype.card W → ∃ c, Torus51.Projection T s c
+'Torus51.Spine.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Projection.step : ∀ {W : Type} {T : SimpleGraph W} {k : ℕ} {x y : W} {s : Fin k → W} {c : W → Fin k},
+  Torus51.Projection T s c → Torus51.Spine T s → T.Adj x y → c x = c y ∨ (SimpleGraph.pathGraph k).Adj (c x) (c y)
+'Torus51.Projection.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Projection.walk : ∀ {W : Type} {T : SimpleGraph W} {k : ℕ} {x y : W} {s : Fin k → W} {c : W → Fin k},
+  Torus51.Projection T s c → Torus51.Spine T s → ∀ (p : T.Walk x y), Torus51.gap ↑(c x) ↑(c y) ≤ p.length
+'Torus51.Projection.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Spine.upper : ∀ {W : Type} {T : SimpleGraph W} {k : ℕ} {s : Fin k → W},
+  Torus51.Spine T s → T.Connected → ∀ (i j : Fin k), ↑i ≤ ↑j → T.dist (s i) (s j) ≤ ↑j - ↑i
+'Torus51.Spine.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Projection.distance : ∀ {W : Type} {T : SimpleGraph W} {k : ℕ} {s : Fin k → W} {c : W → Fin k},
+  Torus51.Projection T s c → Torus51.Spine T s → T.Connected → ∀ (i j : Fin k), T.dist (s i) (s j) = Torus51.gap ↑i ↑j
+'Torus51.Projection.distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Projection.formula : ∀ {W : Type} {T : SimpleGraph W} {k : ℕ} {x y : W} {s : Fin k → W} {c : W → Fin k},
+  Torus51.Projection T s c →
+    Torus51.Spine T s →
+      T.Connected → Torus51.Leaf T x → Torus51.Leaf T y → x ≠ y → T.dist x y = Torus51.gap ↑(c x) ↑(c y) + 2
+'Torus51.Projection.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Model.leaf : ∀ {V W : Type} {G : SimpleGraph V} {T : SimpleGraph W} {e : V → W} {L U : ℕ},
+  Torus51.Model G T e L U → ∀ (u : V), Torus51.Leaf T (e u)
+'Torus51.Model.leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Model.positions : ∀ {V W : Type} {G : SimpleGraph V} {T : SimpleGraph W} {e : V → W} {L U : ℕ}
+  [inst : Fintype V] [Fintype W],
+  Torus51.Model G T e L U →
+    2 < Fintype.card V →
+      ∃ p, (∀ (u : V), 0 < p u) ∧ ∀ (u v : V), u ≠ v → T.dist (e u) (e v) = Torus51.gap (p u) (p v) + 2
+'Torus51.Model.positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Model.recover : ∀ {V W : Type} {G : SimpleGraph V} {T : SimpleGraph W} {e : V → W} {L U : ℕ} [inst : Fintype V]
+  [Fintype W], Torus51.Model G T e L U → 2 < Fintype.card V → 2 ≤ U → ∃ p, Torus51.Labelling G p (L - 2) (U - 2)
+'Torus51.Model.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.CatPCG.difference : ∀ {V : Type} {G : SimpleGraph V} [inst : Fintype V],
+  Torus51.CatPCG G → 2 < Fintype.card V → Torus51.Difference G
+'Torus51.CatPCG.difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.noCaterpillar : ∀ {m n : ℕ},
+  3 ≤ m → 3 ≤ n → ¬Torus51.CatPCG (SimpleGraph.cycleGraph m □ SimpleGraph.cycleGraph n)
+'Torus51.noCaterpillar' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.frame : {V : Type} → {r : ℕ} → (V → Fin (r + 1)) → SimpleGraph (Fin (r + 1) ⊕ V)
+'Torus51.frame' depends on axioms: [propext, Quot.sound]
+@Torus51.spineMap : {V : Type} → {r : ℕ} → (f : V → Fin (r + 1)) → SimpleGraph.pathGraph (r + 1) →g Torus51.frame f
+'Torus51.spineMap' depends on axioms: [propext, Quot.sound]
+@Torus51.retract : {V : Type} → {r : ℕ} → (V → Fin (r + 1)) → Fin (r + 1) ⊕ V → Fin (r + 1)
+'Torus51.retract' does not depend on any axioms
+@Torus51.reaches : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)) (x : Fin (r + 1) ⊕ V),
+  (Torus51.frame f).Reachable x (Sum.inl (Torus51.retract f x))
+'Torus51.reaches' depends on axioms: [propext, Quot.sound]
+@Torus51.frameConnected : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)), (Torus51.frame f).Connected
+'Torus51.frameConnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.edgeCode : {V : Type} → {r : ℕ} → (f : V → Fin (r + 1)) → Fin r ⊕ V → ↑(Torus51.frame f).edgeSet
+'Torus51.edgeCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.edgeCode_onto : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)), Function.Surjective (Torus51.edgeCode f)
+'Torus51.edgeCode_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.frameTree : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)) [Fintype V], (Torus51.frame f).IsTree
+'Torus51.frameTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.frameLeaf : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)) (u : V), Torus51.Leaf (Torus51.frame f) (Sum.inr u)
+'Torus51.frameLeaf' depends on axioms: [propext, Quot.sound]
+@Torus51.frameInternal : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)) [inst : Fintype V],
+  2 < Fintype.card V →
+    (∃ u, ↑(f u) = 0) → (∃ u, ↑(f u) = r) → ∀ (i : Fin (r + 1)), ¬Torus51.Leaf (Torus51.frame f) (Sum.inl i)
+'Torus51.frameInternal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.frameLeaves : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)) [inst : Fintype V],
+  2 < Fintype.card V →
+    (∃ u, ↑(f u) = 0) →
+      (∃ u, ↑(f u) = r) → ∀ (t : Fin (r + 1) ⊕ V), Torus51.Leaf (Torus51.frame f) t ↔ ∃ v, Sum.inr v = t
+'Torus51.frameLeaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.frameSpine : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)) [inst : Fintype V],
+  2 < Fintype.card V → (∃ u, ↑(f u) = 0) → (∃ u, ↑(f u) = r) → Torus51.Spine (Torus51.frame f) Sum.inl
+'Torus51.frameSpine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.frameProjection : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)) [inst : Fintype V],
+  2 < Fintype.card V →
+    (∃ u, ↑(f u) = 0) → (∃ u, ↑(f u) = r) → Torus51.Projection (Torus51.frame f) Sum.inl (Torus51.retract f)
+'Torus51.frameProjection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.frameDistance : ∀ {V : Type} {r : ℕ} (f : V → Fin (r + 1)) [inst : Fintype V],
+  2 < Fintype.card V →
+    (∃ u, ↑(f u) = 0) →
+      (∃ u, ↑(f u) = r) →
+        ∀ (u v : V), u ≠ v → (Torus51.frame f).dist (Sum.inr u) (Sum.inr v) = Torus51.gap ↑(f u) ↑(f v) + 2
+'Torus51.frameDistance' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Labelling.build : ∀ {V : Type} [inst : Fintype V],
+  2 < Fintype.card V →
+    ∀ {G : SimpleGraph V} {p : V → ℕ} {a b : ℕ},
+      Torus51.Labelling G p a b →
+        ∃ r f,
+          (∃ u, ↑(f u) = 0) ∧
+            (∃ u, ↑(f u) = r) ∧
+              (∀ (u v : V), Torus51.gap ↑(f u) ↑(f v) = Torus51.gap (p u) (p v)) ∧
+                Torus51.Model G (Torus51.frame f) Sum.inr (a + 2) (b + 2)
+'Torus51.Labelling.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.Difference.caterpillar : ∀ {V : Type} [inst : Fintype V],
+  2 < Fintype.card V → ∀ {G : SimpleGraph V}, Torus51.Difference G → Torus51.CatPCG G
+'Torus51.Difference.caterpillar' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.cat_iff_difference : ∀ {V : Type} [inst : Fintype V],
+  2 < Fintype.card V → ∀ {G : SimpleGraph V}, Torus51.CatPCG G ↔ Torus51.Difference G
+'Torus51.cat_iff_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.torusAdj : ∀ {m n : ℕ} (i k : Fin m) (j l : Fin n),
+  (SimpleGraph.cycleGraph m □ SimpleGraph.cycleGraph n).Adj (i, j) (k, l) ↔
+    (↑(i - k) = 1 ∨ ↑(k - i) = 1) ∧ j = l ∨ (↑(j - l) = 1 ∨ ↑(l - j) = 1) ∧ i = k
+'Torus51.torusAdj' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.leaf_iff_degree : ∀ {W : Type} [inst : Fintype W] (T : SimpleGraph W) [inst_1 : DecidableRel T.Adj] (x : W),
+  Torus51.Leaf T x ↔ T.degree x = 1
+'Torus51.leaf_iff_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.classification : ∀ {m n : ℕ},
+  3 ≤ m →
+    3 ≤ n →
+      ¬Torus51.CatPCG (SimpleGraph.cycleGraph m □ SimpleGraph.cycleGraph n) ∧
+        ¬Torus51.Difference (SimpleGraph.cycleGraph m □ SimpleGraph.cycleGraph n)
+'Torus51.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Torus51.original : ∀ {m n : ℕ},
+  3 ≤ m →
+    3 ≤ n →
+      ∀ {W : Type} [inst : Fintype W] (T : SimpleGraph W) [inst_1 : DecidableRel T.Adj],
+        T.IsTree →
+          ∀ (k : ℕ) (s : Fin k → W),
+            Function.Injective s →
+              (∀ (x : W), T.degree x ≠ 1 ↔ ∃ i, s i = x) →
+                (∀ (i j : Fin k), T.Adj (s i) (s j) ↔ ↑i + 1 = ↑j ∨ ↑j + 1 = ↑i) →
+                  ∀ (e : Fin m × Fin n → W),
+                    Function.Injective e →
+                      (∀ (x : W), T.degree x = 1 ↔ ∃ v, e v = x) →
+                        ∀ (L U : ℕ),
+                          L ≤ U →
+                            ¬∀ (u v : Fin m × Fin n),
+                                u ≠ v →
+                                  ((SimpleGraph.cycleGraph m □ SimpleGraph.cycleGraph n).Adj u v ↔
+                                    L ≤ T.dist (e u) (e v) ∧ T.dist (e u) (e v) ≤ U)
+'Torus51.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+@SimpleGraph.cycleGraph_adj' : ∀ {n : ℕ} {u v : Fin n}, (SimpleGraph.cycleGraph n).Adj u v ↔ ↑(u - v) = 1 ∨ ↑(v - u) = 1
+@SimpleGraph.cycleGraph_degree_three_le : ∀ {n : ℕ} {v : Fin (n + 3)}, (SimpleGraph.cycleGraph (n + 3)).degree v = 2
+def SimpleGraph.boxProd.{u_1, u_2} : {α : Type u_1} →
+  {β : Type u_2} → SimpleGraph α → SimpleGraph β → SimpleGraph (α × β) :=
+fun {α} {β} G H => { Adj := fun x y => G.Adj x.1 y.1 ∧ x.2 = y.2 ∨ H.Adj x.2 y.2 ∧ x.1 = y.1, symm := ⋯, loopless := ⋯ }
+structure SimpleGraph.IsTree.{u_1} {V : Type u_1} (G : SimpleGraph V) : Prop
+number of parameters: 2
+parents:
+  SimpleGraph.IsTree.connected : G.Connected
+fields:
+  SimpleGraph.Connected.preconnected : G.Preconnected
+  SimpleGraph.Connected.nonempty : Nonempty V
+  SimpleGraph.IsTree.isAcyclic : G.IsAcyclic
+constructor:
+  SimpleGraph.IsTree.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} (connected : G.Connected) (isAcyclic : G.IsAcyclic) :
+    G.IsTree
+field notation resolution order:
+  SimpleGraph.IsTree, SimpleGraph.Connected
+def SimpleGraph.dist.{u_1} : {V : Type u_1} → SimpleGraph V → V → V → ℕ :=
+fun {V} G u v => (G.edist u v).toNat
